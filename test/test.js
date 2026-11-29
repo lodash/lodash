@@ -23291,6 +23291,51 @@
       }, 64);
     });
 
+    QUnit.test('`_.' + methodName + '` should clear the pending timer when `flush` is called', function(assert) {
+      assert.expect(3);
+
+      var done = assert.async();
+
+      if (!isModularize) {
+        var callCount = 0,
+            timersSet = 0,
+            timersCleared = 0,
+            nativeSetTimeout = setTimeout,
+            nativeClearTimeout = clearTimeout;
+
+        setTimeout = function() {
+          timersSet++;
+          return nativeSetTimeout.apply(this, arguments);
+        };
+        clearTimeout = function(id) {
+          timersCleared++;
+          return nativeClearTimeout.call(this, id);
+        };
+
+        var funced = func(function() {
+          callCount++;
+        }, 32, { 'leading': false });
+
+        funced();
+        funced.flush();
+
+        setTimeout = nativeSetTimeout;
+        clearTimeout = nativeClearTimeout;
+
+        assert.strictEqual(timersSet, 1);
+        assert.strictEqual(timersCleared, 1);
+
+        setTimeout(function() {
+          assert.strictEqual(callCount, 1);
+          done();
+        }, 64);
+      }
+      else {
+        skipAssert(assert);
+        done();
+      }
+    });
+
     QUnit.test('`_.' + methodName + '` should noop `cancel` and `flush` when nothing is queued', function(assert) {
       assert.expect(2);
 

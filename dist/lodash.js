@@ -10473,7 +10473,12 @@
       }
 
       function trailingEdge(time) {
-        timerId = undefined;
+        if (timerId !== undefined) {
+          // Clear the timer when `trailingEdge` is called via `flush`,
+          // so the pending invocation does not leak an armed timer.
+          clearTimeout(timerId);
+          timerId = undefined;
+        }
 
         // Only invoke if we have `lastArgs` which means `func` has been
         // debounced at least once.

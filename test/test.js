@@ -15281,6 +15281,19 @@
 
       assert.deepEqual(actual, expected);
     });
+
+    QUnit.test('should merge own symbol keys from `source`', function(assert) {
+      assert.expect(2);
+
+      var symbol = typeof Symbol == 'function' ? Symbol('a') : 'a',
+          source = { 'c': 3 };
+
+      source[symbol] = { 'b': 2 };
+      var actual = _.merge({}, source);
+
+      assert.deepEqual(actual[symbol], { 'b': 2 });
+      assert.strictEqual(actual.c, 3);
+    });
   }());
 
   /*--------------------------------------------------------------------------*/

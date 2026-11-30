@@ -10521,7 +10521,7 @@
           }
         }
         if (timerId === undefined) {
-          timerId = setTimeout(timerExpired, wait);
+          timerId = setTimeout(timerExpired, remainingWait(time));
         }
         return result;
       }

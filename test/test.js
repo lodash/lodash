@@ -23291,6 +23291,170 @@
       }, 64);
     });
 
+    QUnit.test('`_.' + methodName + '` should clear the pending timer when `flush` is called', function(assert) {
+      assert.expect(3);
+
+      var done = assert.async();
+
+      if (!isModularize) {
+        var callCount = 0,
+            timersSet = 0,
+            timersCleared = 0,
+            nativeSetTimeout = setTimeout,
+            nativeClearTimeout = clearTimeout;
+
+        setTimeout = function() {
+          timersSet++;
+          return nativeSetTimeout.apply(this, arguments);
+        };
+        clearTimeout = function(id) {
+          timersCleared++;
+          return nativeClearTimeout.call(this, id);
+        };
+
+        var funced = func(function() {
+          callCount++;
+        }, 32, { 'leading': false });
+
+        funced();
+        funced.flush();
+
+        setTimeout = nativeSetTimeout;
+        clearTimeout = nativeClearTimeout;
+
+        assert.strictEqual(timersSet, 1);
+        assert.strictEqual(timersCleared, 1);
+
+        setTimeout(function() {
+          assert.strictEqual(callCount, 1);
+          done();
+        }, 64);
+      }
+      else {
+        skipAssert(assert);
+        done();
+      }
+    });
+
+    QUnit.test('`_.' + methodName + '` should keep the trailing deadline of calls made after `flush`', function(assert) {
+      assert.expect(1);
+
+      if (!isModularize) {
+        var clock = 0,
+            nextId = 0,
+            timers = {},
+            invoked = [];
+
+        var lodash = _.runInContext({
+          'Date': { 'now': function() { return clock; } },
+          'setTimeout': function(fn, ms) {
+            timers[++nextId] = { 'fn': fn, 'at': clock + ms };
+            return nextId;
+          },
+          'clearTimeout': function(id) {
+            delete timers[id];
+          }
+        });
+
+        var advanceTo = function(time) {
+          var next;
+          while (true) {
+            next = null;
+            lodashStable.forOwn(timers, function(timer, id) {
+              if (timer.at <= time && (!next || timer.at < timers[next].at)) {
+                next = id;
+              }
+            });
+            if (!next) {
+              break;
+            }
+            var timer = timers[next];
+            delete timers[next];
+            clock = timer.at;
+            timer.fn();
+          }
+          clock = time;
+        };
+
+        var funced = lodash[methodName](function() {
+          invoked.push(clock);
+        }, 100);
+
+        funced();
+        advanceTo(10);
+        funced();
+        funced.flush();
+        advanceTo(50);
+        funced();
+        advanceTo(70);
+        funced();
+        advanceTo(300);
+
+        assert.deepEqual(invoked, isDebounce ? [10, 170] : [0, 10, 110]);
+      }
+      else {
+        skipAssert(assert);
+      }
+    });
+
+    QUnit.test('`_.' + methodName + '` should not change the trailing deadline of calls made without `flush`', function(assert) {
+      assert.expect(1);
+
+      if (!isModularize) {
+        var clock = 0,
+            nextId = 0,
+            timers = {},
+            invoked = [];
+
+        var lodash = _.runInContext({
+          'Date': { 'now': function() { return clock; } },
+          'setTimeout': function(fn, ms) {
+            timers[++nextId] = { 'fn': fn, 'at': clock + ms };
+            return nextId;
+          },
+          'clearTimeout': function(id) {
+            delete timers[id];
+          }
+        });
+
+        var advanceTo = function(time) {
+          var next;
+          while (true) {
+            next = null;
+            lodashStable.forOwn(timers, function(timer, id) {
+              if (timer.at <= time && (!next || timer.at < timers[next].at)) {
+                next = id;
+              }
+            });
+            if (!next) {
+              break;
+            }
+            var timer = timers[next];
+            delete timers[next];
+            clock = timer.at;
+            timer.fn();
+          }
+          clock = time;
+        };
+
+        var funced = lodash[methodName](function() {
+          invoked.push(clock);
+        }, 100);
+
+        funced();
+        advanceTo(50);
+        funced();
+        advanceTo(120);
+        funced();
+        advanceTo(300);
+
+        assert.deepEqual(invoked, isDebounce ? [220] : [0, 100, 220]);
+      }
+      else {
+        skipAssert(assert);
+      }
+    });
+
     QUnit.test('`_.' + methodName + '` should noop `cancel` and `flush` when nothing is queued', function(assert) {
       assert.expect(2);
 

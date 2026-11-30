@@ -10408,6 +10408,7 @@
           timerId,
           lastCallTime,
           lastInvokeTime = 0,
+          flushed = false,
           leading = false,
           maxing = false,
           trailing = true;
@@ -10434,6 +10435,7 @@
       }
 
       function leadingEdge(time) {
+        flushed = false;
         // Reset any `maxWait` timer.
         lastInvokeTime = time;
         // Start the timer for the trailing edge.
@@ -10494,11 +10496,16 @@
           clearTimeout(timerId);
         }
         lastInvokeTime = 0;
+        flushed = false;
         lastArgs = lastCallTime = lastThis = timerId = undefined;
       }
 
       function flush() {
-        return timerId === undefined ? result : trailingEdge(now());
+        if (timerId === undefined) {
+          return result;
+        }
+        flushed = true;
+        return trailingEdge(now());
       }
 
       function debounced() {
@@ -10521,7 +10528,9 @@
           }
         }
         if (timerId === undefined) {
-          timerId = setTimeout(timerExpired, remainingWait(time));
+          // After `flush`, keep the `maxWait` deadline the cleared timer had.
+          timerId = setTimeout(timerExpired, flushed ? remainingWait(time) : wait);
+          flushed = false;
         }
         return result;
       }

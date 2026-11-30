@@ -3659,7 +3659,7 @@
           }
           assignMergeValue(object, key, newValue);
         }
-      }, keysIn);
+      }, getAllKeysIn);
     }
 
     /**

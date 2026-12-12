@@ -17993,6 +17993,28 @@
       var array = [1, 2, 3];
       assert.deepEqual(func(array, resolve(array, '1')), { '1': 2 });
     });
+
+    QUnit.test('`_.' + methodName + '` should pick own `constructor` and `prototype` properties', function(assert) {
+      assert.expect(3);
+
+      function Foo() {
+        this['constructor'] = 1;
+        this['prototype'] = 2;
+        this['a'] = 3;
+      }
+
+      var object = { 'a': { 'b': 2 } };
+
+      if (isPick) {
+        assert.deepEqual(func(new Foo, ['constructor']), { 'constructor': 1 });
+        assert.deepEqual(func(new Foo, ['prototype']), { 'prototype': 2 });
+        assert.deepEqual(func({ 'a': { 'constructor': 1, 'b': 2 } }, ['a.constructor']), { 'a': { 'constructor': 1 } });
+      } else {
+        assert.strictEqual(func(new Foo, stubTrue)['constructor'], 1);
+        assert.strictEqual(func(new Foo, stubTrue)['prototype'], 2);
+        assert.deepEqual(func(object, stubTrue), object);
+      }
+    });
   });
 
   /*--------------------------------------------------------------------------*/

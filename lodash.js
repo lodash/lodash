@@ -3828,7 +3828,45 @@
             value = baseGet(object, path);
 
         if (predicate(value, path)) {
-          baseSet(result, castPath(path, object), value);
+          var castedPath = castPath(path, object),
+              lastIndex = castedPath.length - 1,
+              lastKey = lastIndex >= 0 ? toKey(castedPath[lastIndex]) : undefined;
+
+          if ((lastKey == 'constructor' || lastKey == 'prototype') && has(object, castedPath)) {
+            // `baseSet` refuses `constructor`/`prototype` anywhere in a
+            // path, but assigning one as the final key of the fresh
+            // result object cannot pollute a prototype. Allow that case
+            // only (when it resolves to an own property, so that no
+            // inherited `constructor` is materialised), and keep
+            // refusing them as traversed segments.
+            var nested = result,
+                blocked = false,
+                pathIndex = -1;
+
+            while (++pathIndex < lastIndex) {
+              var pathKey = toKey(castedPath[pathIndex]);
+              if (pathKey == '__proto__' || pathKey == 'constructor' || pathKey == 'prototype') {
+                blocked = true;
+                break;
+              }
+            }
+            if (!blocked) {
+              pathIndex = -1;
+              while (++pathIndex < lastIndex) {
+                var key = toKey(castedPath[pathIndex]),
+                    objValue = nested[key],
+                    newValue = isObject(objValue)
+                      ? objValue
+                      : (isIndex(castedPath[pathIndex + 1]) ? [] : {});
+
+                assignValue(nested, key, newValue);
+                nested = nested[key];
+              }
+              assignValue(nested, lastKey, value);
+            }
+          } else {
+            baseSet(result, castedPath, value);
+          }
         }
       }
       return result;

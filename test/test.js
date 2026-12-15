@@ -13349,6 +13349,13 @@
       assert.strictEqual(func(array, resolve(3)), 5);
     });
 
+    QUnit.test('`_.' + methodName + '` should not match `undefined` past the end of `array`', function(assert) {
+      assert.expect(2);
+
+      assert.strictEqual(func(array, resolve(undefined)), -1);
+      assert.strictEqual(func([1, undefined], resolve(undefined)), 1);
+    });
+
     QUnit.test('`_.' + methodName + '` should work with a positive `fromIndex`', function(assert) {
       assert.expect(1);
 

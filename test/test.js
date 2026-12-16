@@ -2813,6 +2813,42 @@
         });
       });
 
+      lodashStable.each(['Map', 'Set'], function(type) {
+        QUnit.test('`_.' + methodName + '` should clone proxies with bound ' + type + ' methods', function(assert) {
+          assert.expect(6);
+
+          var Ctor = root[type];
+          if (!(Ctor && Proxy)) {
+            skipAssert(assert, 6);
+            return;
+          }
+          var key = {},
+              value = { 'a': { 'b': 1 } },
+              collection = new Ctor;
+
+          if (type == 'Map') {
+            collection.set(key, value);
+          } else {
+            collection.add(value);
+          }
+          var proxy = new Proxy(collection, {
+            'get': function(target, key) {
+              return key == 'forEach' ? target[key].bind(target) : target[key];
+            }
+          });
+
+          var actual = func(proxy),
+              cloned = type == 'Map' ? actual.get(key) : lodashStable.toArray(actual)[0];
+
+          assert.ok(actual instanceof Ctor);
+          assert.notStrictEqual(actual, collection);
+          assert.strictEqual(actual.size, 1);
+          assert.deepEqual(cloned, value);
+          assert.notStrictEqual(cloned, value);
+          assert.strictEqual(cloned && cloned.a === value.a, !isDeep);
+        });
+      });
+
       QUnit.test('`_.' + methodName + '` should clone array buffers', function(assert) {
         assert.expect(2);
 

@@ -9979,6 +9979,24 @@
       }
     });
 
+    QUnit.test('should compare only the bytes visible through data views', function(assert) {
+      assert.expect(4);
+
+      if (root.DataView) {
+        var buffer = new Uint8Array([0, 1, 2, 3]).buffer,
+            other = new Uint8Array([1, 2, 9]).buffer,
+            view = new root.DataView(buffer, 1, 2);
+
+        assert.strictEqual(_.isEqual(view, new root.DataView(other, 0, 2)), true);
+        assert.strictEqual(_.isEqual(view, new root.DataView(new Uint8Array([9, 1, 2, 9]).buffer, 1, 2)), true);
+        assert.strictEqual(_.isEqual(view, new root.DataView(other, 1, 2)), false);
+        assert.strictEqual(_.isEqual(view, new root.DataView(other, 0, 1)), false);
+      }
+      else {
+        skipAssert(assert, 4);
+      }
+    });
+
     QUnit.test('should compare array views', function(assert) {
       assert.expect(2);
 

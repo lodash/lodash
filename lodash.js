@@ -5785,12 +5785,11 @@
     function equalByTag(object, other, tag, bitmask, customizer, equalFunc, stack) {
       switch (tag) {
         case dataViewTag:
-          if ((object.byteLength != other.byteLength) ||
-              (object.byteOffset != other.byteOffset)) {
-            return false;
-          }
-          object = object.buffer;
-          other = other.buffer;
+          return object.byteLength == other.byteLength &&
+            equalFunc(
+              new Uint8Array(object.buffer, object.byteOffset, object.byteLength),
+              new Uint8Array(other.buffer, other.byteOffset, other.byteLength)
+            );
 
         case arrayBufferTag:
           if ((object.byteLength != other.byteLength) ||

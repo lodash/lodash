@@ -2714,11 +2714,11 @@
       }
       stack.set(value, result);
 
-      if (isSet(value)) {
+      if (tag == setTag) {
         value.forEach(function(subValue) {
           result.add(baseClone(subValue, bitmask, customizer, subValue, value, stack));
         });
-      } else if (isMap(value)) {
+      } else if (tag == mapTag) {
         value.forEach(function(subValue, key) {
           result.set(key, baseClone(subValue, bitmask, customizer, key, value, stack));
         });

@@ -20619,6 +20619,28 @@
       assert.notStrictEqual(actual, array);
     });
 
+    QUnit.test('should preserve a filtered slice before taking more values', function(assert) {
+      assert.expect(2);
+
+      var filtered = _([1, 2, 3, 4, 5, 6]).filter(function(n) { return n % 2; });
+      assert.deepEqual(filtered.slice(1, 3).take(1).value(), [3]);
+      assert.deepEqual(filtered.slice(0, -1).takeRight(1).value(), [3]);
+    });
+
+    QUnit.test('should resolve a negative start and non-negative end against the same sequence', function(assert) {
+      assert.expect(6);
+
+      var values = [1, 2, 3, 4, 5],
+          wrapped = _(values);
+
+      assert.deepEqual(wrapped.slice(-3, 4).value(), [3, 4]);
+      assert.deepEqual(_.chain(values).slice(-2, 3).value(), []);
+      assert.deepEqual(wrapped.slice(-2, 0).value(), []);
+      assert.deepEqual(wrapped.slice(-3, 4).takeRight(1).value(), [4]);
+      assert.deepEqual(wrapped.filter(function(n) { return n % 2; }).slice(-2, 2).value(), [3]);
+      assert.deepEqual(wrapped.map().reverse().slice(-3, 4).value(), [3, 2]);
+    });
+
     QUnit.test('should work in a lazy sequence', function(assert) {
       assert.expect(38);
 

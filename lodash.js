@@ -17101,7 +17101,7 @@
 
       var result = this;
       if (result.__filtered__ && (start > 0 || end < 0)) {
-        return new LazyWrapper(result);
+        result = new LazyWrapper(result);
       }
       if (start < 0) {
         result = result.takeRight(-start);
@@ -17145,6 +17145,11 @@
           return (isTaker && chainAll) ? result[0] : result;
         };
 
+        // Mixed bounds need the length of the same sequence before either end is trimmed.
+        if (useLazy && methodName == 'slice' && args[1] !== undefined &&
+            toInteger(args[0]) < 0 && toInteger(args[1]) >= 0) {
+          return this.thru(interceptor);
+        }
         if (useLazy && checkIteratee && typeof iteratee == 'function' && iteratee.length != 1) {
           // Avoid lazy use if the iteratee has a "length" value other than `1`.
           isLazy = useLazy = false;

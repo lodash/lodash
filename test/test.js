@@ -13349,6 +13349,13 @@
       assert.strictEqual(func(array, resolve(3)), 5);
     });
 
+    QUnit.test('`_.' + methodName + '` should not search past the end when fromIndex is omitted', function(assert) {
+      assert.expect(2);
+
+      assert.strictEqual(_.lastIndexOf([1, 2], undefined), -1);
+      assert.strictEqual(_.lastIndexOf([1, undefined], undefined), 1);
+    });
+
     QUnit.test('`_.' + methodName + '` should work with a positive `fromIndex`', function(assert) {
       assert.expect(1);
 

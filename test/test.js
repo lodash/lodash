@@ -8641,6 +8641,15 @@
       assert.deepEqual(_.invert(object), { 'hasOwnProperty': 'a', 'constructor': 'b' });
     });
 
+    QUnit.test('should work with a `__proto__` value', function(assert) {
+      assert.expect(3);
+
+      var actual = _.invert({ 'a': '__proto__', 'b': 'c' });
+      assert.ok(_.has(actual, '__proto__'));
+      assert.strictEqual(actual['__proto__'], 'a');
+      assert.strictEqual(actual.c, 'b');
+    });
+
     QUnit.test('should work with an object that has a `length` property', function(assert) {
       assert.expect(1);
 
@@ -8703,6 +8712,15 @@
           expected = { 'hasOwnProperty': ['a'], 'constructor': ['b'] };
 
       assert.ok(lodashStable.isEqual(_.invertBy(object), expected));
+    });
+
+    QUnit.test('should work with a `__proto__` value', function(assert) {
+      assert.expect(3);
+
+      var actual = _.invertBy({ 'a': '__proto__', 'b': '__proto__', 'c': 'd' });
+      assert.ok(_.has(actual, '__proto__'));
+      assert.deepEqual(actual['__proto__'], ['a', 'b']);
+      assert.deepEqual(actual.d, ['c']);
     });
 
     QUnit.test('should return a wrapped value when chaining', function(assert) {

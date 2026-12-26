@@ -9214,6 +9214,27 @@
   QUnit.module('lodash.isBuffer');
 
   (function() {
+    QUnit.test('should recognize Node.js buffers without CommonJS globals', function(assert) {
+      assert.expect(2);
+
+      if (Buffer && process && !document && !isModularize) {
+        var source = require('fs').readFileSync(filePath, 'utf8'),
+            vm = require('vm'),
+            buffer = new Buffer(2),
+            sandbox = { 'Buffer': Buffer, 'process': process };
+
+        vm.runInNewContext(source, sandbox);
+        assert.strictEqual(sandbox._.isBuffer(buffer), true);
+
+        sandbox = { 'Buffer': Buffer };
+        vm.runInNewContext(source, sandbox);
+        assert.strictEqual(sandbox._.isBuffer(buffer), false);
+      }
+      else {
+        skipAssert(assert, 2);
+      }
+    });
+
     QUnit.test('should return `true` for buffers', function(assert) {
       assert.expect(1);
 

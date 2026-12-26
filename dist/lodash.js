@@ -1503,7 +1503,9 @@
     );
 
     /** Built-in value references. */
-    var Buffer = moduleExports ? context.Buffer : undefined,
+    var Buffer = moduleExports || (root.process && root.process.release && root.process.release.name == 'node')
+          ? context.Buffer
+          : undefined,
         Symbol = context.Symbol,
         Uint8Array = context.Uint8Array,
         allocUnsafe = Buffer ? Buffer.allocUnsafe : undefined,

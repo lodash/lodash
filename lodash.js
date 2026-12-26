@@ -15227,14 +15227,13 @@
         end += (result.length - end);
       }
       if (isRegExp(separator)) {
+        // Search and iterate on a copy so the caller's lastIndex stays untouched.
+        var flags = toString(reFlags.exec(separator));
+        separator = RegExp(separator.source, flags + (separator.global ? '' : 'g'));
         if (string.slice(end).search(separator)) {
           var match,
               substring = result;
 
-          if (!separator.global) {
-            separator = RegExp(separator.source, toString(reFlags.exec(separator)) + 'g');
-          }
-          separator.lastIndex = 0;
           while ((match = separator.exec(substring))) {
             var newEnd = match.index;
           }

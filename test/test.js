@@ -22805,6 +22805,23 @@
       assert.strictEqual(_.truncate(string, { 'length': 24, 'separator': /,? +/g }), 'hi-diddly-ho there...');
     });
 
+    QUnit.test('should preserve the lastIndex of a global separator', function(assert) {
+      assert.expect(2);
+
+      var separator = /,? +/g;
+      separator.lastIndex = 3;
+
+      assert.strictEqual(_.truncate(string, { 'length': 24, 'separator': separator }), 'hi-diddly-ho there...');
+      assert.strictEqual(separator.lastIndex, 3);
+    });
+
+    QUnit.test('should support a frozen global separator', function(assert) {
+      assert.expect(1);
+
+      var separator = freeze(/,? +/g);
+      assert.strictEqual(_.truncate(string, { 'length': 24, 'separator': separator }), 'hi-diddly-ho there...');
+    });
+
     QUnit.test('should treat negative `length` as `0`', function(assert) {
       assert.expect(2);
 

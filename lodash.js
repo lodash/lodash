@@ -2699,11 +2699,8 @@
               ? copySymbolsIn(value, baseAssignIn(result, value))
               : copySymbols(value, baseAssign(result, value));
           }
-        } else {
-          if (!cloneableTags[tag]) {
-            return object ? value : {};
-          }
-          result = initCloneByTag(value, tag, isDeep);
+        } else if (!cloneableTags[tag]) {
+          return object ? value : {};
         }
       }
       // Check for circular references and return its corresponding clone.
@@ -2711,6 +2708,10 @@
       var stacked = stack.get(value);
       if (stacked) {
         return stacked;
+      }
+      // Avoid copying backing buffers for values already cloned.
+      if (result === undefined) {
+        result = initCloneByTag(value, tag, isDeep);
       }
       stack.set(value, result);
 

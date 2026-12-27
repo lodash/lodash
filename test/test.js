@@ -13821,6 +13821,16 @@
       };
     }
 
+    QUnit.test('`_.' + methodName + '` should match each unordered index only once after a shared prefix', function(assert) {
+      assert.expect(3);
+
+      var object = { 'a': [1, 2, 3, 4, 5] };
+
+      assert.strictEqual(matches({ 'a': [1, 3, 2, 4, 5] })(object), true);
+      assert.strictEqual(matches({ 'a': [1, 3, 2, 3] })(object), false);
+      assert.strictEqual(matches({ 'a': [1, 3, 4, 2] })(object), true);
+    });
+
     QUnit.test('`_.' + methodName + '` should perform a deep comparison between `source` and `object`', function(assert) {
       assert.expect(5);
 

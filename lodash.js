@@ -730,11 +730,12 @@
    * @private
    * @param {Array} [array] The array to iterate over.
    * @param {Function} predicate The function invoked per iteration.
+   * @param {number} [fromIndex=0] The index to search from.
    * @returns {boolean} Returns `true` if any element passes the predicate check,
    *  else `false`.
    */
-  function arraySome(array, predicate) {
-    var index = -1,
+  function arraySome(array, predicate, fromIndex) {
+    var index = (fromIndex || 0) - 1,
         length = array == null ? 0 : array.length;
 
     while (++index < length) {
@@ -5719,6 +5720,7 @@
       }
       var index = -1,
           result = true,
+          start = 0,
           seen = (bitmask & COMPARE_UNORDERED_FLAG) ? new SetCache : undefined;
 
       stack.set(array, other);
@@ -5743,12 +5745,16 @@
         }
         // Recursively compare arrays (susceptible to call stack limits).
         if (seen) {
+          // Skip the contiguous prefix of indexes already matched.
+          while (cacheHas(seen, start)) {
+            ++start;
+          }
           if (!arraySome(other, function(othValue, othIndex) {
                 if (!cacheHas(seen, othIndex) &&
                     (arrValue === othValue || equalFunc(arrValue, othValue, bitmask, customizer, stack))) {
                   return seen.push(othIndex);
                 }
-              })) {
+              }, start)) {
             result = false;
             break;
           }

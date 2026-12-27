@@ -2749,6 +2749,27 @@
       assert.ok(actual !== array && actual[0] === array[0]);
     });
 
+    QUnit.test('`_.cloneDeep` should only copy a repeated array buffer once', function(assert) {
+      assert.expect(3);
+
+      if (!ArrayBuffer) {
+        skipAssert(assert, 3);
+        return;
+      }
+      var buffer = new ArrayBuffer(8),
+          copies = 0;
+
+      buffer.constructor = function(size) {
+        copies++;
+        return new ArrayBuffer(size);
+      };
+
+      var actual = _.cloneDeep([buffer, buffer]);
+      assert.strictEqual(copies, 1);
+      assert.notStrictEqual(actual[0], buffer);
+      assert.strictEqual(actual[0], actual[1]);
+    });
+
     QUnit.test('`_.cloneDeep` should deep clone objects with circular references', function(assert) {
       assert.expect(1);
 

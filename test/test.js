@@ -20661,6 +20661,24 @@
 
   /*--------------------------------------------------------------------------*/
 
+  QUnit.module('lodash.snakeCase');
+
+  QUnit.test('should preserve acronym boundaries', function(assert) {
+    assert.expect(2);
+
+    assert.strictEqual(_.snakeCase('parseXMLDocument'), 'parse_xml_document');
+    assert.strictEqual(_.snakeCase('JSONResponse'), 'json_response');
+  });
+
+  QUnit.test('should separate numbers from adjacent letters', function(assert) {
+    assert.expect(2);
+
+    assert.strictEqual(_.snakeCase('resize 16px icons'), 'resize_16_px_icons');
+    assert.strictEqual(_.snakeCase('HTTP2 status'), 'http_2_status');
+  });
+
+  /*--------------------------------------------------------------------------*/
+
   QUnit.module('lodash.some');
 
   (function() {

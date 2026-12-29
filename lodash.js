@@ -10498,7 +10498,8 @@
 
       function debounced() {
         var time = now(),
-            isInvoking = shouldInvoke(time);
+            isInvoking = shouldInvoke(time),
+            hasPendingArgs = lastArgs !== undefined;
 
         lastArgs = arguments;
         lastThis = this;
@@ -10507,6 +10508,11 @@
         if (isInvoking) {
           if (timerId === undefined) {
             return leadingEdge(lastCallTime);
+          }
+          if (leading && wait > 0 && !hasPendingArgs && !maxing) {
+            // A blocked event loop may leave the previous leading timer pending.
+            clearTimeout(timerId);
+            return leadingEdge(time);
           }
           if (maxing) {
             // Handle invocations in a tight loop.

@@ -4192,6 +4192,26 @@
 
   /*--------------------------------------------------------------------------*/
 
+  QUnit.test('leading calls can start a new window before a delayed timer runs', function(assert) {
+    var time = 1000;
+
+    function MockDate() { return new Date; }
+    MockDate.now = function() { return time; };
+
+    var lodash = _.runInContext({ 'Date': MockDate }),
+        calls = [],
+        debounced = lodash.debounce(function(value) { calls.push(value); }, 50, { 'leading': true });
+
+    debounced('a');
+    time += 100;
+    debounced('b');
+    time += 100;
+    debounced('c');
+    debounced.cancel();
+
+    assert.deepEqual(calls, ['a', 'b', 'c']);
+  });
+
   QUnit.module('lodash.debounce');
 
   (function() {

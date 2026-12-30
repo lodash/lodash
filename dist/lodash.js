@@ -17085,7 +17085,9 @@
 
     LazyWrapper.prototype.invokeMap = baseRest(function(path, args) {
       if (typeof path == 'function') {
-        return new LazyWrapper(this);
+        return this.map(function(value) {
+          return apply(path, value, args);
+        });
       }
       return this.map(function(value) {
         return baseInvoke(value, path, args);

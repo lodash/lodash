@@ -7732,7 +7732,7 @@
       if (!length) {
         return -1;
       }
-      var index = length;
+      var index = length - 1;
       if (fromIndex !== undefined) {
         index = toInteger(fromIndex);
         index = index < 0 ? nativeMax(length + index, 0) : nativeMin(index, length - 1);

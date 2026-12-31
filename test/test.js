@@ -24678,6 +24678,13 @@
       assert.deepEqual(_.words(surrogates), []);
     });
 
+    QUnit.test('should not start a word with a variation selector', function(assert) {
+      assert.expect(2);
+
+      assert.deepEqual(_.words('abc!\ufe0fdef'), ['abc', 'def']);
+      assert.deepEqual(_.words('abc \ufe0fdef'), ['abc', 'def']);
+    });
+
     QUnit.test('should match side by side fitzpatrick modifiers separately ', function(assert) {
       assert.expect(1);
 

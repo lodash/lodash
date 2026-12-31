@@ -17937,6 +17937,13 @@
       assert.deepEqual(func(foo, resolve(foo, ['a', 'c'])), expected);
     });
 
+    QUnit.test('`_.' + methodName + '` should pick own constructor and prototype keys', function(assert) {
+      assert.expect(1);
+
+      var object = { 'constructor': 1, 'prototype': 2, 'a': 3 };
+      assert.deepEqual(func(object, resolve(object, ['constructor', 'prototype', 'a'])), { 'constructor': 1, 'prototype': 2, 'a': 3 });
+    });
+
     QUnit.test('`_.' + methodName + '` should preserve the sign of `0`', function(assert) {
       assert.expect(1);
 

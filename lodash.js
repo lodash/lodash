@@ -4037,7 +4037,7 @@
         var key = toKey(path[index]),
             newValue = value;
 
-        if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+        if (index != lastIndex && (key === '__proto__' || key === 'constructor' || key === 'prototype')) {
           return object;
         }
 

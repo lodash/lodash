@@ -8950,6 +8950,20 @@
         skipAssert(assert, 2);
       }
     });
+
+    QUnit.test('should support shortcut fusion with function paths', function(assert) {
+      assert.expect(1);
+
+      if (!isNpm) {
+        var values = [123, 456];
+        var split = String.prototype.split;
+        var actual = _(values).invokeMap(split, '').take(1).value();
+        assert.deepEqual(actual, [['1', '2', '3']]);
+      }
+      else {
+        skipAssert(assert, 1);
+      }
+    });
   }());
 
   /*--------------------------------------------------------------------------*/

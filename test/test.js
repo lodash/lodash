@@ -13338,6 +13338,18 @@
 
   QUnit.module('lodash.findLastIndex and lodash.lastIndexOf');
 
+  QUnit.test('should coerce negative fractional indexes before searching backwards', function(assert) {
+    assert.expect(4);
+
+    var array = [1, 2],
+        isUndefined = lodashStable.isUndefined;
+
+    assert.strictEqual(_.findLastIndex(array, isUndefined, -0.5), -1);
+    assert.strictEqual(_.findLastIndex([undefined, 2], isUndefined, -0.5), 0);
+    assert.strictEqual(_.findLastIndex(array, stubTrue, -0.5), 0);
+    assert.strictEqual(_.findLastIndex(array, stubTrue, -1.5), 1);
+  });
+
   lodashStable.each(['findLastIndex', 'lastIndexOf'], function(methodName) {
     var array = [1, 2, 3, 1, 2, 3],
         func = _[methodName],

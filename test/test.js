@@ -18910,6 +18910,21 @@
 
       assert.deepEqual(args, expected);
     });
+
+    QUnit.test('should iterate plain objects with a numeric `length` and named properties as objects', function(assert) {
+      assert.expect(2);
+
+      var object = { 'a': 1, 'b': 2, 'length': 5 },
+          arrayLike = { '0': 'a', '2': 'c', 'length': 3 };
+
+      var copy = function(result, value, key) {
+        result[key] = value;
+        return result;
+      };
+
+      assert.deepEqual(_.reduce(object, copy, {}), object);
+      assert.deepEqual(_.reduce(arrayLike, copy, {}), { '0': 'a', '1': undefined, '2': 'c' });
+    });
   }());
 
   /*--------------------------------------------------------------------------*/
@@ -18971,6 +18986,18 @@
       });
 
       assert.deepEqual(args, expected);
+    });
+
+    QUnit.test('should iterate plain objects with a numeric `length` and named properties as objects', function(assert) {
+      assert.expect(1);
+
+      var object = { 'a': 1, 'b': 2, 'length': 5 };
+      var actual = _.reduceRight(object, function(result, value, key) {
+        result[key] = value;
+        return result;
+      }, {});
+
+      assert.deepEqual(actual, object);
     });
   }());
 

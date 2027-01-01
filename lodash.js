@@ -910,28 +910,6 @@
   }
 
   /**
-   * The base implementation of `_.reduce` and `_.reduceRight`, without support
-   * for iteratee shorthands, which iterates over `collection` using `eachFunc`.
-   *
-   * @private
-   * @param {Array|Object} collection The collection to iterate over.
-   * @param {Function} iteratee The function invoked per iteration.
-   * @param {*} accumulator The initial value.
-   * @param {boolean} initAccum Specify using the first or last element of
-   *  `collection` as the initial value.
-   * @param {Function} eachFunc The function to iterate over `collection`.
-   * @returns {*} Returns the accumulated value.
-   */
-  function baseReduce(collection, iteratee, accumulator, initAccum, eachFunc) {
-    eachFunc(collection, function(value, index, collection) {
-      accumulator = initAccum
-        ? (initAccum = false, value)
-        : iteratee(accumulator, value, index, collection);
-    });
-    return accumulator;
-  }
-
-  /**
    * The base implementation of `_.sortBy` which uses `comparer` to define the
    * sort order of `array` and replaces criteria objects with their corresponding
    * values.
@@ -5001,6 +4979,41 @@
         }
         return object;
       };
+    }
+
+    /**
+     * The base implementation of `_.reduce` and `_.reduceRight`, without support
+     * for iteratee shorthands, which iterates over `collection` using `eachFunc`.
+     *
+     * @private
+     * @param {Array|Object} collection The collection to iterate over.
+     * @param {Function} iteratee The function invoked per iteration.
+     * @param {*} accumulator The initial value.
+     * @param {boolean} initAccum Specify using the first or last element of
+     *  `collection` as the initial value.
+     * @param {Function} eachFunc The function to iterate over `collection`.
+     * @returns {*} Returns the accumulated value.
+     */
+    function baseReduce(collection, iteratee, accumulator, initAccum, eachFunc) {
+      // Distinguish plain objects from numeric-indexed array-like objects.
+      if (isArrayLike(collection) && collection.length && isPlainObject(collection)) {
+        var props = keys(collection),
+            index = props.length;
+
+        while (index--) {
+          var key = props[index];
+          if (key != 'length' && !isIndex(key)) {
+            eachFunc = eachFunc == baseEachRight ? baseForOwnRight : baseForOwn;
+            break;
+          }
+        }
+      }
+      eachFunc(collection, function(value, index, collection) {
+        accumulator = initAccum
+          ? (initAccum = false, value)
+          : iteratee(accumulator, value, index, collection);
+      });
+      return accumulator;
     }
 
     /**

@@ -7396,7 +7396,7 @@
       var index = length - 1;
       if (fromIndex !== undefined) {
         index = toInteger(fromIndex);
-        index = fromIndex < 0
+        index = index < 0
           ? nativeMax(length + index, 0)
           : nativeMin(index, length - 1);
       }

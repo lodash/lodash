@@ -5865,6 +5865,24 @@
 
       assert.deepEqual(_.filter(array, isEven), [2]);
     });
+
+    QUnit.test('should respect an earlier `take` when filtering a lazy sequence again', function(assert) {
+      assert.expect(2);
+
+      if (!isNpm) {
+        var values = [],
+            actual = _([1, 2, 3, 4, 5, 6]).filter(isEven).take(2).filter(function(value) {
+              values.push(value);
+              return value > 2;
+            }).value();
+
+        assert.deepEqual(values, [2, 4]);
+        assert.deepEqual(actual, [4]);
+      }
+      else {
+        skipAssert(assert, 2);
+      }
+    });
   }());
 
   /*--------------------------------------------------------------------------*/

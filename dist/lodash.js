@@ -17043,7 +17043,11 @@
           isFilter = type == LAZY_FILTER_FLAG || type == LAZY_WHILE_FLAG;
 
       LazyWrapper.prototype[methodName] = function(iteratee) {
-        var result = this.clone();
+        // A later filter must not pull more values past an earlier take.
+        var result = (type == LAZY_FILTER_FLAG && this.__takeCount__ < MAX_ARRAY_LENGTH)
+          ? new LazyWrapper(this)
+          : this.clone();
+
         result.__iteratees__.push({
           'iteratee': getIteratee(iteratee, 3),
           'type': type
